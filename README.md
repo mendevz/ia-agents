@@ -26,7 +26,7 @@ Para validar el objetivo general, los agentes construirán de punta a punta (pla
 | RabbitMQ | Eventos entre servicios |
 | PostgreSQL | Un servidor, con una base de datos por servicio |
 
-.NET Aspire coordina los servicios en desarrollo (`Store.AppHost`).
+La solución está en [`demo-app/`](demo-app/) y .NET Aspire coordina los servicios en desarrollo (`Store.AppHost`).
 
 **Flujo de un pedido**
 
@@ -50,4 +50,4 @@ Las reglas de trabajo para los agentes están en [AGENTS.md](AGENTS.md).
 
 ### Estado
 
-Proyecto en fase inicial: la solución de ejemplo está definida y falta crear el esqueleto (fase 1). La descripción y el alcance se irán detallando a medida que avance el desarrollo.
+Proyecto en fase inicial: fase 1 (base). El esqueleto de la solución está creado, incluidos `Store.Inventory` y `Store.Payments` vacíos para las fases 2 y 3. La descripción y el alcance se irán detallando a medida que avance el desarrollo.

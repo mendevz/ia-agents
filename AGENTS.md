@@ -2,7 +2,8 @@
 
 ## Working rules
 
-- Test command: `dotnet test` from the repository root. Run the whole solution. `dotnet format --verify-no-changes` must also pass; CI runs both.
+- The solution (`Store.slnx`) lives in `demo-app/`. Run `dotnet` commands there; code paths in this file are relative to it.
+- Test command: `dotnet test` from `demo-app/`. Run the whole solution. `dotnet format --verify-no-changes` must also pass; CI runs both.
 - Do not run the AppHost. It needs a container runtime this worktree does not have. `dotnet build` and `dotnet test` are enough to verify a change here.
 - Layout: `src/Store.Api/<Feature>/` and `tests/Store.Api.Tests/<Feature>/` mirroring them. One feature per folder.
 - Always work on a feature branch, never on `main`.
@@ -12,7 +13,7 @@
 ## Scope
 
 - The example solution is a distributed store. Services, order flow and phases are in `README.md` (in Spanish).
-- Work only on the current phase (see «Estado» in `README.md`). Do not add services or infrastructure from later phases.
+- Work only on the current phase (see «Estado» in `README.md`). Do not implement services or add infrastructure from later phases. `Store.Inventory` and `Store.Payments` already exist as empty skeletons; leave them untouched until their phase.
 - One task, one small PR, one service where possible. If the task is ambiguous, ask before writing code.
 - Every behaviour change includes a test. Never delete or skip a test to get a green build.
 
