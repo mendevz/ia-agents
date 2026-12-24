@@ -13,6 +13,10 @@ Plataforma para desarrollar software con agentes de IA desde la nube.
 - Gestionar tareas, aprobaciones y trazabilidad de los cambios (ramas, commits y pull requests).
 - Mantener a las personas en control: revisión, aprobación y control de costos.
 
+### Solución de ejemplo
+
+Para validar el objetivo general se usará una solución de software concreta como caso de ejemplo: los agentes la construirán de punta a punta (planificación, código, pruebas y revisión). Esta solución todavía está en análisis y se definirá más adelante; el objetivo general del proyecto no cambia.
+
 ### Estado
 
 Proyecto en fase inicial. La descripción y el alcance se irán detallando a medida que avance el desarrollo.
