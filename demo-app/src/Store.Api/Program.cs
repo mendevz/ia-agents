@@ -1,3 +1,5 @@
+using Store.Api.Version;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -13,6 +15,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.MapVersion();
 
 var summaries = new[]
 {
