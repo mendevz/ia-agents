@@ -15,8 +15,39 @@ Plataforma para desarrollar software con agentes de IA desde la nube.
 
 ### Solución de ejemplo
 
-Para validar el objetivo general se usará una solución de software concreta como caso de ejemplo: los agentes la construirán de punta a punta (planificación, código, pruebas y revisión). Esta solución todavía está en análisis y se definirá más adelante; el objetivo general del proyecto no cambia.
+Para validar el objetivo general, los agentes construirán de punta a punta (planificación, código, pruebas y revisión) una **tienda distribuida**: la tienda típica de los cursos, llevada a un sistema distribuido sencillo.
+
+| Pieza | Responsabilidad |
+|---|---|
+| `Store.Web` (Blazor) | Ver productos, crear un pedido y seguir su estado |
+| `Store.Api` | Catálogo y pedidos |
+| `Store.Inventory` | Reservar y liberar stock |
+| `Store.Payments` | Pago simulado, con fallos provocados a propósito |
+| RabbitMQ | Eventos entre servicios |
+| PostgreSQL | Un servidor, con una base de datos por servicio |
+
+.NET Aspire coordina los servicios en desarrollo (`Store.AppHost`).
+
+**Flujo de un pedido**
+
+1. `Store.Api` crea el pedido como pendiente y publica `OrderCreated`.
+2. `Store.Inventory` reserva el stock y publica `StockReserved`, o `StockRejected` si no hay.
+3. `Store.Payments` procesa el pago y publica `PaymentApproved` o `PaymentFailed`.
+4. `Store.Api` confirma o cancela el pedido. Si el pago falla, `Store.Inventory` libera el stock.
+
+**Fases**
+
+1. **Base:** esqueleto del curso, primera pull request y despliegue. Sin eventos.
+2. **Inventario:** PostgreSQL, RabbitMQ y `Store.Inventory`.
+3. **Pagos:** `Store.Payments` y la compensación cuando el pago falla.
+4. **Resiliencia:** apagar servicios y comprobar que el sistema se recupera sin perder ni duplicar pedidos.
+
+**Fuera de alcance:** Kubernetes, API gateway, inicio de sesión y pagos reales.
+
+**Despliegue:** los agentes trabajarán en un VPS propio con Paperclip, Dokploy y Docker, donde también se desplegará la tienda con Docker Compose.
+
+Las reglas de trabajo para los agentes están en [AGENTS.md](AGENTS.md).
 
 ### Estado
 
-Proyecto en fase inicial. La descripción y el alcance se irán detallando a medida que avance el desarrollo.
+Proyecto en fase inicial: la solución de ejemplo está definida y falta crear el esqueleto (fase 1). La descripción y el alcance se irán detallando a medida que avance el desarrollo.
