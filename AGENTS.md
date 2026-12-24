@@ -12,19 +12,19 @@
 - Never `--no-verify`. Never force-push a shared branch. Never `gh pr merge --admin`.
 ## Scope
 
-- The example solution is a distributed store. Services, order flow and phases are in `README.md` (in Spanish).
-- Work only on the current phase (see «Estado» in `README.md`). Do not implement services or add infrastructure from later phases. `Store.Inventory` and `Store.Payments` already exist as empty skeletons; leave them untouched until their phase.
+- The example solution is a distributed store. Services and order flow are in `README.md` (in Spanish).
+- Build only what the task asks. `README.md` describes the target design, not a plan: do not add services, events or infrastructure ahead of a task that needs them.
 - One task, one small PR, one service where possible. If the task is ambiguous, ask before writing code.
 - Every behaviour change includes a test. Never delete or skip a test to get a green build.
 
-## Service boundaries (from phase 2)
+## Service boundaries
 
 - New services follow the same layout: `src/Store.<Service>/<Feature>/` and `tests/Store.<Service>.Tests/<Feature>/`.
 - Each service reads and writes only its own database.
 - `Store.Web` calls `Store.Api` over HTTP. `Store.Api`, `Store.Inventory` and `Store.Payments` talk to each other only through events.
 - Services never reference each other's projects. They share only the event contracts and `Store.ServiceDefaults`.
 
-## Events (from phase 2)
+## Events
 
 - Name events in the past tense (`OrderCreated`). Include an event id, the order id and the data consumers need.
 - Messages can arrive twice or out of order. Every consumer is idempotent and has a test that delivers the same message twice.

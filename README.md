@@ -35,12 +35,7 @@ La solución está en [`demo-app/`](demo-app/) y .NET Aspire coordina los servic
 3. `Store.Payments` procesa el pago y publica `PaymentApproved` o `PaymentFailed`.
 4. `Store.Api` confirma o cancela el pedido. Si el pago falla, `Store.Inventory` libera el stock.
 
-**Fases**
-
-1. **Base:** esqueleto del curso, primera pull request y despliegue. Sin eventos.
-2. **Inventario:** PostgreSQL, RabbitMQ y `Store.Inventory`.
-3. **Pagos:** `Store.Payments` y la compensación cuando el pago falla.
-4. **Resiliencia:** apagar servicios y comprobar que el sistema se recupera sin perder ni duplicar pedidos.
+La tabla y el flujo describen hacia dónde va la solución, no un orden de construcción: se irá construyendo y adaptando según avance el curso.
 
 **Fuera de alcance:** Kubernetes, API gateway, inicio de sesión y pagos reales.
 
@@ -50,4 +45,4 @@ Las reglas de trabajo para los agentes están en [AGENTS.md](AGENTS.md).
 
 ### Estado
 
-Proyecto en fase inicial: fase 1 (base). El esqueleto de la solución está creado, incluidos `Store.Inventory` y `Store.Payments` vacíos para las fases 2 y 3. La descripción y el alcance se irán detallando a medida que avance el desarrollo.
+El esqueleto de la solución está creado, con `Store.Inventory` y `Store.Payments` todavía vacíos. La descripción y el alcance se irán detallando a medida que avance el desarrollo.
