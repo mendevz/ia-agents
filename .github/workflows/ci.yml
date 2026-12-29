@@ -10,6 +10,9 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    defaults: 
+        run: 
+            working-directory: demo-app/ 
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -22,6 +25,7 @@ jobs:
       - run: dotnet test --no-build
 
       - name: Vulnerable packages
+        working-directory: demo-app/
         run: |
           dotnet list package --vulnerable --include-transitive | tee vulnerable.txt
           ! grep -q "has the following vulnerable packages" vulnerable.txt
