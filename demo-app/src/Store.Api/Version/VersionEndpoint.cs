@@ -15,7 +15,7 @@ public static class VersionEndpoint
 
     public static VersionResponse GetVersion(Assembly assembly)
     {
-        var version = assembly.GetName().Version?.ToString() ?? "unknown";
+        string version = assembly.GetName().Version?.ToString() ?? "unknown";
         return new VersionResponse(version);
     }
 }
