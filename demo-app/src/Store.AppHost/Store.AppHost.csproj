@@ -5,6 +5,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- Transitive YamlDotNet 18.1.0 (via Aspire) has a known advisory; do not fail the build on it until Aspire ships a fix. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1903</WarningsNotAsErrors>
     <UserSecretsId>e3ebb90e-3035-429f-9339-480e177a8364</UserSecretsId>
   </PropertyGroup>
 
