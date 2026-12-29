@@ -5,11 +5,19 @@
 - The solution (`Store.slnx`) lives in `demo-app/`. Run `dotnet` commands there; code paths in this file are relative to it.
 - Test command: `dotnet test` from `demo-app/`. Run the whole solution. `dotnet format --verify-no-changes` must also pass; CI runs both.
 - Do not run the AppHost. It needs a container runtime this worktree does not have. `dotnet build` and `dotnet test` are enough to verify a change here.
-- Layout: `src/Store.Api/<Feature>/` and `tests/Store.Api.Tests/<Feature>/` mirroring them. One feature per folder.
 - Always work on a feature branch, never on `main`.
 - Before exiting a heartbeat: commit, `git push -u origin HEAD`, `gh pr create --fill --base main`.
 - Paste the PR URL in your hand-over comment and hand over (status `done`). Paperclip sends it to review.
 - Never `--no-verify`. Never force-push a shared branch. Never `gh pr merge --admin`.
+
+## Architecture and structure:
+
+- Vertical slices: one folder per feature under src/Store.Api/<Feature>/ (endpoints, catalog, store, rules). Tests mirror it under tests/Store.Api.Tests/<Feature>/.
+- Keep the blast radius inside the feature. Do not add or change shared base classes (GenericRepository, BaseService) to solve a single feature's need.
+- Naming by role: <Service>Client for an external service, <Entity>Store for persistence, <Entity>Catalog for a feature that coordinates reads, writes and cache state.
+- No new project unless the code is used by more than one module and you can state what the project boundary separates. Say it in the PR.
+- Shared touch points (Program.cs, Directory.Build.props, ServiceDefaults) are listed in the PR description when touched.
+
 ## Scope
 
 - The example solution is a distributed store. Services and order flow are in `README.md` (in Spanish).
@@ -19,7 +27,6 @@
 
 ## Service boundaries
 
-- New services follow the same layout: `src/Store.<Service>/<Feature>/` and `tests/Store.<Service>.Tests/<Feature>/`.
 - Each service reads and writes only its own database.
 - `Store.Web` calls `Store.Api` over HTTP. `Store.Api`, `Store.Inventory` and `Store.Payments` talk to each other only through events.
 - Services never reference each other's projects. They share only the event contracts and `Store.ServiceDefaults`.
