@@ -35,6 +35,41 @@ La solución está en [`demo-app/`](demo-app/) y .NET Aspire coordina los servic
 3. `Store.Payments` procesa el pago y publica `PaymentApproved` o `PaymentFailed`.
 4. `Store.Api` confirma o cancela el pedido. Si el pago falla, `Store.Inventory` libera el stock.
 
+**Mapa de arquitectura**
+
+```mermaid
+flowchart LR
+    User([Persona usuaria]) --> Web[Store.Web<br/>Blazor]
+    Web -- HTTP --> Api[Store.Api<br/>Catálogo y pedidos]
+
+    Api -- OrderCreated --> MQ{{RabbitMQ}}
+    MQ -- OrderCreated --> Inv[Store.Inventory<br/>Stock]
+    Inv -- StockReserved / StockRejected --> MQ
+    MQ -- StockReserved --> Pay[Store.Payments<br/>Pago simulado]
+    Pay -- PaymentApproved / PaymentFailed --> MQ
+    MQ -- PaymentApproved / PaymentFailed / StockRejected --> Api
+    MQ -- PaymentFailed --> Inv
+
+    subgraph PG[PostgreSQL: un servidor, una base por servicio]
+        ApiDb[(api)]
+        InvDb[(inventory)]
+        PayDb[(payments)]
+    end
+
+    Api --- ApiDb
+    Inv --- InvDb
+    Pay --- PayDb
+
+    Aspire[Store.AppHost<br/>.NET Aspire, solo desarrollo] -.orquesta.-> Web
+    Aspire -.-> Api
+    Aspire -.-> Inv
+    Aspire -.-> Pay
+```
+
+- `Store.Web` solo habla con `Store.Api`, por HTTP.
+- Los tres servicios se comunican únicamente por eventos en RabbitMQ y nunca se referencian entre sí.
+- Cada servicio lee y escribe solo su propia base de datos.
+
 La tabla y el flujo describen hacia dónde va la solución, no un orden de construcción: se irá construyendo y adaptando según avance el curso.
 
 **Fuera de alcance:** Kubernetes, API gateway, inicio de sesión y pagos reales.
