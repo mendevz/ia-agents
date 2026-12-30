@@ -18,6 +18,15 @@
 - No new project unless the code is used by more than one module and you can state what the project boundary separates. Say it in the PR.
 - Shared touch points (Program.cs, Directory.Build.props, ServiceDefaults) are listed in the PR description when touched.
 
+## TDD in this repository:
+
+- The scenarios come from the spec. Do not add business rules that are not written there.
+- One scenario at a time: write the test, run dotnet test and paste the failing output, then implement the minimum, run again and paste the passing output.
+- A test that was never seen failing does not count as evidence. Say so if a scenario was already green.
+- Never modify, skip or delete an existing test to make the suite pass. If a scenario conflicts with an existing test, stop and ask.
+- After green, review the structure (names, constants, duplication) with the tests still passing.
+- In the PR: the list of scenarios, the red/green output for each, and what you could not verify.
+
 ## Scope
 
 - The example solution is a distributed store. Services and order flow are in `README.md` (in Spanish).
