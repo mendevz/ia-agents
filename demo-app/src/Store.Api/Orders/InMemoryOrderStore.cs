@@ -5,6 +5,8 @@ namespace Store.Api.Orders;
 public interface IOrderStore
 {
     Order? Find(Guid id);
+
+    void Add(Order order);
 }
 
 public sealed class InMemoryOrderStore : IOrderStore
@@ -20,4 +22,6 @@ public sealed class InMemoryOrderStore : IOrderStore
     }
 
     public Order? Find(Guid id) => _orders.TryGetValue(id, out var order) ? order : null;
+
+    public void Add(Order order) => _orders[order.Id] = order;
 }

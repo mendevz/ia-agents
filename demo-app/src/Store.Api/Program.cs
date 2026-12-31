@@ -20,6 +20,7 @@ app.UseHttpsRedirection();
 
 app.MapVersion();
 app.MapGetOrder();
+app.MapCreateOrder();
 
 app.Run();
 
