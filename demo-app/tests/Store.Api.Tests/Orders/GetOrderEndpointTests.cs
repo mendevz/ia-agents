@@ -42,4 +42,16 @@ public class GetOrderEndpointTests
 
         Assert.IsType<NotFound>(result);
     }
+
+    [Fact]
+    public void GetOrder_SampleFakeOrderId_ReturnsOkWithSeededOrder()
+    {
+        var store = new OrderCatalog(new InMemoryOrderStore(FakeOrders.Data));
+
+        var result = GetOrderEndpoint.GetOrder(FakeOrders.SampleOrderId, store);
+
+        var ok = Assert.IsType<Ok<OrderDetailsResponse>>(result);
+        Assert.Equal("Pending", ok.Value!.Status);
+        Assert.Equal(7.00m, ok.Value.Total);
+    }
 }
