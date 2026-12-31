@@ -1,63 +1,63 @@
 # AGENTS.md
 
-## Working rules
+## Reglas de trabajo
 
-- The solution (`Store.slnx`) lives in `demo-app/`. Run `dotnet` commands there; code paths in this file are relative to it.
-- Test command: `dotnet test` from `demo-app/`. Run the whole solution. `dotnet format --verify-no-changes` must also pass; CI runs both.
-- Do not run the AppHost. It needs a container runtime this worktree does not have. `dotnet build` and `dotnet test` are enough to verify a change here.
-- Always work on a feature branch, never on `main`.
-- Before exiting a heartbeat: commit, `git push -u origin HEAD`, `gh pr create --fill --base main`.
-- Paste the PR URL in your hand-over comment and hand over (status `done`). Paperclip sends it to review.
-- Never `--no-verify`. Never force-push a shared branch. Never `gh pr merge --admin`.
+- La solución (`Store.slnx`) vive en `demo-app/`. Ejecuta los comandos `dotnet` ahí; las rutas de código de este archivo son relativas a esa carpeta.
+- Comando de tests: `dotnet test` desde `demo-app/`. Ejecuta la solución completa. `dotnet format --verify-no-changes` también debe pasar; CI ejecuta ambos.
+- No ejecutes el AppHost. Necesita un runtime de contenedores que este worktree no tiene. `dotnet build` y `dotnet test` bastan para verificar un cambio aquí.
+- Trabaja siempre en una rama de feature, nunca en `main`.
+- Antes de terminar un heartbeat: commit, `git push -u origin HEAD`, `gh pr create --fill --base main`.
+- Pega la URL del PR en tu comentario de entrega y entrega (estado `done`). Paperclip lo envía a revisión.
+- Nunca `--no-verify`. Nunca force-push a una rama compartida. Nunca `gh pr merge --admin`.
 
-## Architecture and structure:
+## Arquitectura y estructura
 
-- Vertical slices: one folder per feature under src/Store.Api/<Feature>/ (endpoints, catalog, store, rules). Tests mirror it under tests/Store.Api.Tests/<Feature>/.
-- Keep the blast radius inside the feature. Do not add or change shared base classes (GenericRepository, BaseService) to solve a single feature's need.
-- Naming by role: <Service>Client for an external service, <Entity>Store for persistence, <Entity>Catalog for a feature that coordinates reads, writes and cache state.
-- No new project unless the code is used by more than one module and you can state what the project boundary separates. Say it in the PR.
-- Shared touch points (Program.cs, Directory.Build.props, ServiceDefaults) are listed in the PR description when touched.
+- Vertical slices: una carpeta por feature en src/Store.Api/<Feature>/ (endpoints, catálogo, store, reglas). Los tests la replican en tests/Store.Api.Tests/<Feature>/.
+- Mantén el radio de impacto dentro de la feature. No agregues ni cambies clases base compartidas (GenericRepository, BaseService) para resolver la necesidad de una sola feature.
+- Nombres por rol: <Service>Client para un servicio externo, <Entity>Store para persistencia, <Entity>Catalog para una feature que coordina lecturas, escrituras y estado de caché.
+- No crees un proyecto nuevo salvo que el código lo usen más de un módulo y puedas decir qué separa el límite del proyecto. Dilo en el PR.
+- Los puntos compartidos (Program.cs, Directory.Build.props, ServiceDefaults) se listan en la descripción del PR cuando se tocan.
 
-## TDD in this repository:
+## TDD en este repositorio
 
-- The scenarios come from the spec. Do not add business rules that are not written there.
-- One scenario at a time: write the test, run dotnet test and paste the failing output, then implement the minimum, run again and paste the passing output.
-- A test that was never seen failing does not count as evidence. Say so if a scenario was already green.
-- Never modify, skip or delete an existing test to make the suite pass. If a scenario conflicts with an existing test, stop and ask.
-- After green, review the structure (names, constants, duplication) with the tests still passing.
-- In the PR: the list of scenarios, the red/green output for each, and what you could not verify.
+- Los escenarios salen de la spec. No agregues reglas de negocio que no estén escritas ahí.
+- Un escenario a la vez: escribe el test, ejecuta dotnet test y pega la salida en rojo; implementa lo mínimo, ejecuta de nuevo y pega la salida en verde.
+- Un test que nunca se vio fallar no cuenta como evidencia. Dilo si un escenario ya estaba en verde.
+- Nunca modifiques, omitas ni borres un test existente para que la suite pase. Si un escenario choca con un test existente, detente y pregunta.
+- En verde, revisa la estructura (nombres, constantes, duplicación) con los tests pasando.
+- En el PR: la lista de escenarios, la salida roja/verde de cada uno y lo que no pudiste verificar.
 
-## Decision records:
+## Registros de decisiones
 
-- Before proposing or changing a design, read docs/decisions/ and apply the accepted decisions that affect the task.
-- If the task contradicts an accepted decision or meets one of its "Reconsider when" conditions, stop and ask. Do not change it on your own.
-- If the task forces a new decision that is costly to reverse, draft a record in the project format.
-- Describe the context and the alternatives from the spec, the thread and the code. If you do not know the reason, write "pending confirmation". Do not invent it.
-- Never edit an accepted record. To change it, create a new one that supersedes it.
-- State in the PR which records you applied and which you proposed.
+- Antes de proponer o cambiar un diseño, lee docs/decisions/ y aplica las decisiones aceptadas que afecten la tarea.
+- Si la tarea contradice una decisión aceptada o cumple una de sus condiciones "Reconsider when", detente y pregunta. No la cambies por tu cuenta.
+- Si la tarea obliga a una decisión nueva y costosa de revertir, redacta un registro con el formato del proyecto.
+- Describe el contexto y las alternativas a partir de la spec, el hilo y el código. Si no conoces el motivo, escribe "pendiente de confirmar". No lo inventes.
+- Nunca edites un registro aceptado. Para cambiarlo, crea uno nuevo que lo reemplace.
+- Indica en el PR qué registros aplicaste y cuáles propusiste.
 
-## Scope
+## Alcance
 
-- The example solution is a distributed store. Services and order flow are in `README.md` (in Spanish).
-- Build only what the task asks. `README.md` describes the target design, not a plan: do not add services, events or infrastructure ahead of a task that needs them.
-- One task, one small PR, one service where possible. If the task is ambiguous, ask before writing code.
-- Every behaviour change includes a test. Never delete or skip a test to get a green build.
+- Construye solo lo que la tarea pide. `README.md` describe el diseño objetivo, no un plan: no agregues servicios, eventos ni infraestructura antes de que una tarea los necesite.
+- Una tarea, un PR pequeño, un servicio cuando sea posible. Si la tarea es ambigua, pregunta antes de escribir código.
+- Todo cambio de comportamiento incluye un test. Nunca borres ni omitas un test para lograr un build en verde.
 
-## Service boundaries
+## Límites entre servicios
 
-- Each service reads and writes only its own database.
-- `Store.Web` calls `Store.Api` over HTTP. `Store.Api`, `Store.Inventory` and `Store.Payments` talk to each other only through events.
-- Services never reference each other's projects. They share only the event contracts and `Store.ServiceDefaults`.
+- Cada servicio lee y escribe solo su propia base de datos.
+- La web habla con la API solo por HTTP.
+- Los servicios del backend se comunican entre sí solo por eventos.
+- Ningún servicio referencia el proyecto de otro. Solo comparten los contratos de eventos y `Store.ServiceDefaults`.
 
-## Events
+## Eventos
 
-- Name events in the past tense (`OrderCreated`). Include an event id, the order id and the data consumers need.
-- Messages can arrive twice or out of order. Every consumer is idempotent and has a test that delivers the same message twice.
-- Save the state change and its outgoing event in the same database transaction (outbox).
-- Limit retries. Messages that keep failing go to a dead-letter queue.
+- Nombra los eventos en pasado. Incluye un id de evento, el id de la entidad afectada y los datos que necesitan los consumidores.
+- Los mensajes pueden llegar dos veces o desordenados. Todo consumidor es idempotente y tiene un test que entrega el mismo mensaje dos veces.
+- Guarda el cambio de estado y su evento de salida en la misma transacción de base de datos (outbox).
+- Limita los reintentos. Los mensajes que siguen fallando van a una cola dead-letter.
 
-## Needs human approval first
+## Necesita aprobación humana primero
 
-- Changes to an existing event contract, new dependencies, and migrations that delete data.
-- Deployments, and changes to infrastructure or CI.
-- Never commit secrets or `.env` files.
+- Cambios a un contrato de evento existente, dependencias nuevas y migraciones que borran datos.
+- Despliegues y cambios de infraestructura o CI.
+- Nunca subas secretos ni archivos `.env`.
