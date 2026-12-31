@@ -30,8 +30,8 @@
 
 ## Convenciones del proyecto
 
-- **Errores:** un fallo de negocio esperado se devuelve como `Result<T>` de `Netmentor.ROP`. En la API se convierte en respuesta HTTP en el endpoint con `ToHttpResult()`. No se crea otro tipo `Result`. Las excepciones inesperadas llegan al manejador global.
-- **Pendiente:** el paquete `Netmentor.ROP` y el manejador global de excepciones todavía no están en el repositorio. Los agrega la primera spec de la API que tenga un fallo de negocio, y esa spec lista el paquete como dependencia nueva.
+- **Errores:** un fallo de negocio esperado se devuelve como `Result<T>`, un tipo propio, básico y simple, del proyecto. En la API se convierte en respuesta HTTP en el endpoint con `ToHttpResult()`. No se usan paquetes externos para esto (ni `Netmentor.ROP`) y no se crea otro tipo `Result`. Las excepciones inesperadas llegan al manejador global.
+- **Pendiente:** el tipo `Result<T>`, `ToHttpResult()` y el manejador global de excepciones todavía no están en el repositorio. Los crea la primera spec que tenga un fallo de negocio, con una implementación mínima que funcione y sin paquetes nuevos. Esa spec dice dónde vive el tipo.
 - **Feature flags:** todo cambio de comportamiento que va a producción va detrás de un flag, salvo que la sección `Feature flag` de la spec diga "No aplica" y por qué. El mecanismo es `Microsoft.FeatureManagement`. Todavía no está en el repositorio: lo agrega la primera spec que necesite un flag, y esa spec lista el paquete como dependencia nueva.
 
 ## TDD en este repositorio
