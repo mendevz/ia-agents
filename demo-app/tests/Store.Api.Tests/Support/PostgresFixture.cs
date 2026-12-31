@@ -25,7 +25,7 @@ public sealed class PostgresFixture : IAsyncLifetime
 }
 
 [CollectionDefinition(Name)]
-public sealed class PostgresCollection : ICollectionFixture<PostgresFixture>
+public sealed class PostgresDefinition : ICollectionFixture<PostgresFixture>
 {
     public const string Name = "Postgres";
 }

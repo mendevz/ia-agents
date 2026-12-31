@@ -5,15 +5,21 @@ using Store.Api.Tests.Support;
 
 namespace Store.Api.Tests.Products.ListProducts;
 
-[Collection(PostgresCollection.Name)]
+[Collection(PostgresDefinition.Name)]
 [Trait("Category", "Docker")]
-public class ListProductsTests(PostgresFixture postgres) : IAsyncLifetime
+public class ListProductsTests(PostgresFixture postgres) : IAsyncLifetime, IDisposable
 {
     private readonly ApiFactory _factory = new(postgres.ConnectionString);
 
     public async Task InitializeAsync() => await _factory.ResetAsync();
 
-    public async Task DisposeAsync() => await _factory.DisposeAsync();
+    public Task DisposeAsync() => Task.CompletedTask;
+
+    public void Dispose()
+    {
+        _factory.Dispose();
+        GC.SuppressFinalize(this);
+    }
 
     [Fact]
     public async Task EmptyDatabase_Returns200WithNoItems()
@@ -32,14 +38,14 @@ public class ListProductsTests(PostgresFixture postgres) : IAsyncLifetime
     public async Task Products_AreOrderedByName()
     {
         using var client = _factory.CreateClient();
-        foreach (var name in new[] { "C", "A", "B" })
+        foreach (string? name in new[] { "C", "A", "B" })
         {
             await client.PostProductAsync(name);
         }
 
         var body = await client.GetFromJsonAsync<JsonElement>("/products");
 
-        var names = body.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("name").GetString()).ToArray();
+        string[] names = body.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("name").ToString()).ToArray();
         Assert.Equal(["A", "B", "C"], names);
     }
 
@@ -47,7 +53,7 @@ public class ListProductsTests(PostgresFixture postgres) : IAsyncLifetime
     public async Task SecondPageOfTwo_ReturnsTheRemainingProductAndTheTotal()
     {
         using var client = _factory.CreateClient();
-        foreach (var name in new[] { "A", "B", "C" })
+        foreach (string? name in new[] { "A", "B", "C" })
         {
             await client.PostProductAsync(name);
         }
@@ -95,7 +101,7 @@ public class ListProductsTests(PostgresFixture postgres) : IAsyncLifetime
     }
 }
 
-[Collection(PostgresCollection.Name)]
+[Collection(PostgresDefinition.Name)]
 [Trait("Category", "Docker")]
 public class ListProductsFlagTests(PostgresFixture postgres)
 {

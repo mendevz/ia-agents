@@ -5,15 +5,21 @@ using Store.Api.Tests.Support;
 
 namespace Store.Api.Tests.Products.CreateProduct;
 
-[Collection(PostgresCollection.Name)]
+[Collection(PostgresDefinition.Name)]
 [Trait("Category", "Docker")]
-public class CreateProductTests(PostgresFixture postgres) : IAsyncLifetime
+public class CreateProductTests(PostgresFixture postgres) : IAsyncLifetime, IDisposable
 {
     private readonly ApiFactory _factory = new(postgres.ConnectionString);
 
     public async Task InitializeAsync() => await _factory.ResetAsync();
 
-    public async Task DisposeAsync() => await _factory.DisposeAsync();
+    public Task DisposeAsync() => Task.CompletedTask;
+
+    public void Dispose()
+    {
+        _factory.Dispose();
+        GC.SuppressFinalize(this);
+    }
 
     [Fact]
     public async Task ValidPost_Returns201WithLocationAndGetReturnsTheSameData()
@@ -164,7 +170,7 @@ public class CreateProductTests(PostgresFixture postgres) : IAsyncLifetime
     }
 }
 
-[Collection(PostgresCollection.Name)]
+[Collection(PostgresDefinition.Name)]
 [Trait("Category", "Docker")]
 public class CreateProductFlagTests(PostgresFixture postgres)
 {

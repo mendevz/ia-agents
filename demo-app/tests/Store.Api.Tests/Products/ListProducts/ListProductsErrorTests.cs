@@ -15,7 +15,7 @@ public class ListProductsErrorTests
 
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
-        var body = await response.Content.ReadAsStringAsync();
+        string body = await response.Content.ReadAsStringAsync();
         Assert.DoesNotContain("Npgsql", body);
         Assert.DoesNotContain("Exception", body);
         Assert.DoesNotContain("refused", body, StringComparison.OrdinalIgnoreCase);

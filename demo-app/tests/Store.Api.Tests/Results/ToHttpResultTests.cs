@@ -10,9 +10,9 @@ public class ToHttpResultTests
     [Fact]
     public void Success_ReturnsTheSuccessResultItWasGiven()
     {
-        var expected = Microsoft.AspNetCore.Http.Results.Ok("value");
+        var expected = TypedResults.Ok("value");
 
-        var actual = Result<string>.Success("value").ToHttpResult(_ => expected);
+        var actual = Result.Success("value").ToHttpResult(_ => expected);
 
         Assert.Same(expected, actual);
     }
@@ -20,14 +20,14 @@ public class ToHttpResultTests
     [Fact]
     public async Task ConflictFailure_Returns409ProblemJsonWithTheErrorMessage()
     {
-        var result = Result<string>.Failure(Error.Conflict("name.duplicate", "Name already exists."));
+        var result = Result.Failure<string>(Error.Conflict("name.duplicate", "Name already exists."));
         var context = new DefaultHttpContext
         {
             RequestServices = new ServiceCollection().AddLogging().BuildServiceProvider(),
         };
         context.Response.Body = new MemoryStream();
 
-        await result.ToHttpResult(_ => Microsoft.AspNetCore.Http.Results.Ok()).ExecuteAsync(context);
+        await result.ToHttpResult(_ => TypedResults.Ok()).ExecuteAsync(context);
 
         Assert.Equal(StatusCodes.Status409Conflict, context.Response.StatusCode);
         Assert.StartsWith("application/problem+json", context.Response.ContentType);
