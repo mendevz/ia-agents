@@ -6,7 +6,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-builder.Services.AddSingleton<IOrderStore, InMemoryOrderStore>();
+builder.Services.AddSingleton<IOrderStore>(_ => new OrderCatalog(new InMemoryOrderStore(SeedOrders.All)));
 
 var app = builder.Build();
 
@@ -20,6 +20,7 @@ app.UseHttpsRedirection();
 
 app.MapVersion();
 app.MapGetOrder();
+app.MapCreateOrder();
 
 app.Run();
 
