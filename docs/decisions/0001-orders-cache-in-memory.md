@@ -1,7 +1,5 @@
 # 0001. In-memory cache for GET /orders/{orderId}
 
-Note: the file name says "items", but the cache holds **orders** (`Order`, keyed by order id). The spec (MEN-13) and the code both refer to orders.
-
 ## Status
 
 Accepted and implemented. Merged in PR #10 (MEN-13) on 2026-12-31. An earlier attempt, PR #9 (MEN-11), was closed without merging and its task was cancelled.
