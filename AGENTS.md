@@ -3,20 +3,36 @@
 ## Reglas de trabajo
 
 - La solución (`Store.slnx`) vive en `demo-app/`. Ejecuta los comandos `dotnet` ahí; las rutas de código de este archivo son relativas a esa carpeta.
-- Comando de tests: `dotnet test` desde `demo-app/`. Ejecuta la solución completa. `dotnet format --verify-no-changes` también debe pasar; CI ejecuta ambos.
+- Verificación, desde `demo-app/` y en este orden: `dotnet build`, `dotnet format --verify-no-changes` y `dotnet test`. CI ejecuta los tres.
 - No ejecutes el AppHost. Necesita un runtime de contenedores que este worktree no tiene. `dotnet build` y `dotnet test` bastan para verificar un cambio aquí.
 - Trabaja siempre en una rama de feature, nunca en `main`.
 - Antes de terminar un heartbeat: commit, `git push -u origin HEAD`, `gh pr create --fill --base main`.
 - Pega la URL del PR en tu comentario de entrega y entrega (estado `done`). Paperclip lo envía a revisión.
 - Nunca `--no-verify`. Nunca force-push a una rama compartida. Nunca `gh pr merge --admin`.
+- Si una skill contradice este archivo o un registro aceptado de `docs/decisions/`, manda el repositorio. Síguelo y dilo en el PR.
 
 ## Arquitectura y estructura
 
-- Vertical slices: una carpeta por feature en src/Store.Api/<Feature>/ (endpoints, catálogo, store, reglas). Los tests la replican en tests/Store.Api.Tests/<Feature>/.
-- Mantén el radio de impacto dentro de la feature. No agregues ni cambies clases base compartidas (GenericRepository, BaseService) para resolver la necesidad de una sola feature.
-- Nombres por rol: <Service>Client para un servicio externo, <Entity>Store para persistencia, <Entity>Catalog para una feature que coordina lecturas, escrituras y estado de caché.
-- No crees un proyecto nuevo salvo que el código lo usen más de un módulo y puedas decir qué separa el límite del proyecto. Dilo en el PR.
-- Los puntos compartidos (Program.cs, Directory.Build.props, ServiceDefaults) se listan en la descripción del PR cuando se tocan.
+- La arquitectura está en `docs/decisions/0001-arquitectura-por-servicio.md`: vertical slice, un proyecto por servicio y una carpeta por operación.
+- API: una carpeta por operación en `src/Store.Api/<Operación>/`, con el endpoint, la validación de la entrada, la lógica de la operación y su acceso a datos.
+- Workers: una carpeta por evento consumido en `src/Store.<Servicio>/<EventoConsumido>/`, con el consumidor, el control de idempotencia, el cambio de estado y el evento de salida.
+- Web: una carpeta por pantalla en `src/Store.Web/Components/Pages/<Pantalla>/`. La web llama a la API solo a través del cliente tipado `StoreApiClient`, y no tiene dominio ni casos de uso.
+- `Domain/`: solo cuando un servicio tiene reglas de negocio reales (invariantes, transiciones de estado). No depende de EF Core, RabbitMQ ni ASP.NET Core.
+- `External/`: lo que comparten de verdad las operaciones de un servicio (el `DbContext`, el outbox y la configuración del bus). Las operaciones usan el `DbContext` directo, sin repositorio ni interfaz encima. Una interfaz solo se crea cuando hay una segunda implementación real.
+- El punto de entrada (endpoint o consumidor) traduce HTTP o el mensaje. La operación coordina: carga con el `DbContext`, aplica las reglas de `Domain/` y guarda.
+- Los tests replican la estructura: `tests/Store.<Servicio>.Tests/<Operación>/` y `tests/Store.<Servicio>.Tests/Domain/`. `Store.Web.Tests` se crea con la primera spec de la web.
+- No crees carpetas vacías: cada carpeta aparece con la primera operación que la necesita.
+- Mantén el radio de impacto dentro de la operación. No agregues clases base compartidas (`GenericRepository`, `BaseService`).
+- No crees un proyecto nuevo salvo que la spec lo pida.
+- Los puntos compartidos (`Program.cs`, `Directory.Build.props`, `ServiceDefaults`) se listan en la descripción del PR cuando se tocan.
+- Nombre por rol: `<Sistema>Client` para un cliente HTTP hacia otro sistema.
+- Ejemplo de estilo: todavía no hay. La primera feature que se termine queda como ejemplo, y la spec de esa feature agrega aquí su ruta.
+
+## Convenciones del proyecto
+
+- **Errores:** un fallo de negocio esperado se devuelve como `Result<T>`, un tipo propio, básico y simple, del proyecto. En la API se convierte en respuesta HTTP en el endpoint con `ToHttpResult()`. No se usan paquetes externos para esto (ni `Netmentor.ROP`) y no se crea otro tipo `Result`. Las excepciones inesperadas llegan al manejador global.
+- **Pendiente:** el tipo `Result<T>`, `ToHttpResult()` y el manejador global de excepciones todavía no están en el repositorio. Los crea la primera spec que tenga un fallo de negocio, con una implementación mínima que funcione y sin paquetes nuevos. Esa spec dice dónde vive el tipo.
+- **Feature flags:** todo cambio de comportamiento que va a producción va detrás de un flag, salvo que la sección `Feature flag` de la spec diga "No aplica" y por qué. El mecanismo es `Microsoft.FeatureManagement`. Todavía no está en el repositorio: lo agrega la primera spec que necesite un flag, y esa spec lista el paquete como dependencia nueva.
 
 ## TDD en este repositorio
 
