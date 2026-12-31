@@ -27,6 +27,15 @@
 - After green, review the structure (names, constants, duplication) with the tests still passing.
 - In the PR: the list of scenarios, the red/green output for each, and what you could not verify.
 
+## Decision records:
+
+- Before proposing or changing a design, read docs/decisions/ and apply the accepted decisions that affect the task.
+- If the task contradicts an accepted decision or meets one of its "Reconsider when" conditions, stop and ask. Do not change it on your own.
+- If the task forces a new decision that is costly to reverse, draft a record in the project format.
+- Describe the context and the alternatives from the spec, the thread and the code. If you do not know the reason, write "pending confirmation". Do not invent it.
+- Never edit an accepted record. To change it, create a new one that supersedes it.
+- State in the PR which records you applied and which you proposed.
+
 ## Scope
 
 - The example solution is a distributed store. Services and order flow are in `README.md` (in Spanish).
