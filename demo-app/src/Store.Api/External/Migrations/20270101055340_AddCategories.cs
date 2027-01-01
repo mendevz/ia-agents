@@ -46,7 +46,7 @@ namespace Store.Api.External.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            // Intentionally empty: MEN-22 forbids DropTable in this migration (done-when 20), so it cannot be rolled back.
+            // Intentionally empty: this migration is not reversible (MEN-22).
         }
     }
 }
