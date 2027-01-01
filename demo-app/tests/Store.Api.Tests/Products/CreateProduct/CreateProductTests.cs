@@ -25,7 +25,7 @@ public class CreateProductTests(PostgresFixture postgres) : IAsyncLifetime, IDis
     public async Task ValidPost_Returns201WithLocationAndGetReturnsTheSameData()
     {
         using var client = _factory.CreateClient();
-        var categoryId = Guid.NewGuid();
+        var categoryId = SeedCategories.Ropa;
 
         var response = await client.PostAsJsonAsync("/products", new { name = "Camisa", description = "Algodón", price = 199.90m, categoryId, isActive = false });
 
@@ -40,6 +40,31 @@ public class CreateProductTests(PostgresFixture postgres) : IAsyncLifetime, IDis
         Assert.Equal(199.90m, fetched.GetProperty("price").GetDecimal());
         Assert.Equal(categoryId, fetched.GetProperty("categoryId").GetGuid());
         Assert.False(fetched.GetProperty("isActive").GetBoolean());
+    }
+
+    [Fact]
+    public async Task CategoryCreatedWithPostCategories_Returns201()
+    {
+        using var client = _factory.CreateClient();
+        var category = await (await client.PostCategoryAsync("Hogar")).Content.ReadFromJsonAsync<JsonElement>();
+
+        var response = await client.PostAsJsonAsync("/products", new { name = "Sartén", price = 10m, categoryId = category.GetProperty("id").GetGuid() });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        await _factory.ResetCategoriesAsync();
+    }
+
+    [Fact]
+    public async Task CategoryThatDoesNotExist_Returns400OnCategoryIdAndStoresNothing()
+    {
+        using var client = _factory.CreateClient();
+
+        var response = await client.PostAsJsonAsync("/products", new { name = "Sartén", price = 10m, categoryId = Guid.NewGuid() });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(problem.GetProperty("errors").TryGetProperty("categoryId", out _));
+        Assert.Equal(0, await _factory.CountProductsAsync());
     }
 
     [Fact]

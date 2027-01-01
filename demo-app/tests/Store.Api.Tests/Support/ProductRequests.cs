@@ -16,7 +16,7 @@ public static class ProductRequests
             ["name"] = name,
             ["description"] = description,
             ["price"] = price,
-            ["categoryId"] = Guid.NewGuid(),
+            ["categoryId"] = SeedCategories.Ropa,
         };
         if (isActive is not null)
         {

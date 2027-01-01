@@ -9,8 +9,15 @@ internal static class CreateProductOperation
 {
     private static readonly Error NameTaken = Error.Conflict("products.name_taken", "A product with that name already exists.");
 
+    private static readonly Error CategoryNotFound = Error.Validation("categoryId", "products.category_not_found", "The category does not exist.");
+
     public static async Task<Result<CreateProductResponse>> ExecuteAsync(ApiDbContext db, string trimmedName, CreateProductRequest request, CancellationToken ct)
     {
+        if (!await db.Categories.AnyAsync(c => c.Id == request.CategoryId, ct))
+        {
+            return Result.Failure<CreateProductResponse>(CategoryNotFound);
+        }
+
         string normalizedName = ProductName.Normalize(trimmedName);
         if (await db.Products.AnyAsync(p => p.NormalizedName == normalizedName, ct))
         {

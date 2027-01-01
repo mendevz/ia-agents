@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.FeatureManagement;
 using Microsoft.FeatureManagement.AspNetCore;
+using Store.Api.Categories.CreateCategory;
+using Store.Api.Categories.ListCategories;
 using Store.Api.External;
 using Store.Api.Products.CreateProduct;
 using Store.Api.Products.GetProduct;
@@ -36,6 +38,11 @@ products.WithFeatureGate("ProductCatalog");
 products.MapCreateProduct();
 products.MapGetProduct();
 products.MapListProducts();
+
+RouteGroupBuilder categories = app.MapGroup("/categories");
+categories.WithFeatureGate("ProductCatalog");
+categories.MapCreateCategory();
+categories.MapListCategories();
 
 app.Run();
 
