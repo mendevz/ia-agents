@@ -8,7 +8,7 @@ public class ListProductsErrorTests
     [Fact]
     public async Task UnreachableDatabase_Returns500ProblemJsonWithoutExceptionDetails()
     {
-        await using var factory = new ApiFactory("Host=localhost;Port=1;Database=api;Username=x;Password=x;Timeout=2;Command Timeout=2");
+        await using var factory = new ApiFactory("Host=localhost;Port=1;Database=store-database;Username=x;Password=x;Timeout=2;Command Timeout=2");
         using var client = factory.CreateClient();
 
         var response = await client.GetAsync("/products");

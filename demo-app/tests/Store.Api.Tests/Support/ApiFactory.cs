@@ -17,7 +17,7 @@ public sealed class ApiFactory(string connectionString, bool? productCatalog = t
         {
             config.AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["ConnectionStrings:api"] = connectionString,
+                ["ConnectionStrings:store-database"] = connectionString,
                 ["FeatureManagement:ProductCatalog"] = productCatalog?.ToString(),
             });
         });

@@ -7,7 +7,7 @@ namespace Store.Api.Tests.Support;
 public sealed class PostgresFixture : IAsyncLifetime
 {
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:17-alpine")
-        .WithDatabase("api")
+        .WithDatabase("store-daatabase")
         .Build();
 
     public string ConnectionString => _container.GetConnectionString();
