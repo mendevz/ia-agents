@@ -1,7 +1,7 @@
 IDistributedApplicationBuilder builder = DistributedApplication.CreateBuilder(args);
 
-IResourceBuilder<PostgresServerResource> postgres = builder.AddPostgres("postgres");
-IResourceBuilder<PostgresDatabaseResource> apiDb = postgres.AddDatabase("api");
+IResourceBuilder<PostgresServerResource> postgres = builder.AddPostgres("postgres-server");
+IResourceBuilder<PostgresDatabaseResource> apiDb = postgres.AddDatabase("store-database");
 
 // Temporary flag (owner: the human). Off by default; locally: dotnet user-secrets set Parameters:product-catalog-enabled true
 // AddParameter(name, value) uses a literal and ignores configuration, so the user secret is read explicitly.
