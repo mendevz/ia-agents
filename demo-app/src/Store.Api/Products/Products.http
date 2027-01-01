@@ -1,0 +1,66 @@
+# Pruebas manuales de los endpoints de Products.
+# Requiere el flag ProductCatalog encendido (de lo contrario todo responde 404).
+# Con el AppHost, cambia @baseUrl al puerto de store-api que muestra el dashboard de Aspire.
+# Con `dotnet run --project src/Store.Api` (perfil http) el puerto es 5120.
+
+@baseUrl = http://localhost:5120
+@categoryId = 3f2b8c1e-5a4d-4e7b-9c6a-1d2e3f4a5b6c
+
+### Crear producto válido (201, Location: /products/{id})
+# @name createProduct
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Camión",
+  "description": "Camión de juguete",
+  "price": 199.90,
+  "categoryId": "{{categoryId}}"
+}
+
+### Obtener el producto creado (200)
+@productId = {{createProduct.response.body.$.id}}
+GET {{baseUrl}}/products/{{productId}}
+
+### Obtener un producto que no existe (404)
+GET {{baseUrl}}/products/00000000-0000-0000-0000-000000000001
+
+### Nombre repetido, sin mayúsculas ni acentos (409)
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": " camion ",
+  "price": 10,
+  "categoryId": "{{categoryId}}"
+}
+
+### Crear producto inactivo (201, isActive: false)
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Camisa",
+  "price": 250,
+  "categoryId": "{{categoryId}}",
+  "isActive": false
+}
+
+### Entrada inválida: precio con 3 decimales y categoryId vacío (400)
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Inválido",
+  "price": 1.234,
+  "categoryId": "00000000-0000-0000-0000-000000000000"
+}
+
+### Listar con valores por defecto (page=1, pageSize=20)
+GET {{baseUrl}}/products
+
+### Listar con paginación
+GET {{baseUrl}}/products?page=2&pageSize=2
+
+### Listar con pageSize fuera de rango (400)
+GET {{baseUrl}}/products?page=1&pageSize=101
