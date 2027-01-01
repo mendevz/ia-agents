@@ -4,7 +4,9 @@ IResourceBuilder<PostgresServerResource> postgres = builder.AddPostgres("postgre
 IResourceBuilder<PostgresDatabaseResource> apiDb = postgres.AddDatabase("api");
 
 // Temporary flag (owner: the human). Off by default; locally: dotnet user-secrets set Parameters:product-catalog-enabled true
-IResourceBuilder<ParameterResource> productCatalogEnabled = builder.AddParameter("product-catalog-enabled", "false");
+// AddParameter(name, value) uses a literal and ignores configuration, so the user secret is read explicitly.
+string productCatalogValue = builder.Configuration["Parameters:product-catalog-enabled"] ?? "false";
+IResourceBuilder<ParameterResource> productCatalogEnabled = builder.AddParameter("product-catalog-enabled", productCatalogValue);
 
 builder.AddDotnetProject("store-api", "../Store.Api")
     .WithReference(apiDb)
