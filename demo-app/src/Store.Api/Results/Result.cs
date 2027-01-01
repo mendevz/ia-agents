@@ -23,6 +23,8 @@ internal sealed class Result<T>
             detail: _error.Message,
             statusCode: StatusCodes.Status409Conflict,
             extensions: new Dictionary<string, object?> { ["code"] = _error.Code }),
+        { Type: ErrorType.Validation } => TypedResults.ValidationProblem(
+            new Dictionary<string, string[]> { [_error.Field ?? ""] = [_error.Message] }),
         _ => throw new InvalidOperationException($"Unsupported error type {_error.Type}."),
     };
 }

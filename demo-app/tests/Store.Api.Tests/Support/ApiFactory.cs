@@ -30,6 +30,20 @@ public sealed class ApiFactory(string connectionString, bool? productCatalog = t
         await db.Database.ExecuteSqlRawAsync("TRUNCATE TABLE products");
     }
 
+    public async Task ResetCategoriesAsync()
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApiDbContext>();
+        await db.Database.ExecuteSqlRawAsync("DELETE FROM categories WHERE id NOT IN ({0}, {1}, {2})", SeedCategories.Ropa, SeedCategories.Juguetes, SeedCategories.Electronica);
+    }
+
+    public async Task<int> CountNonSeedCategoriesAsync()
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApiDbContext>();
+        return await db.Categories.CountAsync(c => c.Id != SeedCategories.Ropa && c.Id != SeedCategories.Juguetes && c.Id != SeedCategories.Electronica);
+    }
+
     public async Task<int> CountProductsAsync()
     {
         using var scope = Services.CreateScope();

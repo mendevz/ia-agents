@@ -6,6 +6,8 @@ internal sealed class ApiDbContext(DbContextOptions<ApiDbContext> options) : DbC
 {
     public DbSet<Product> Products => Set<Product>();
 
+    public DbSet<Category> Categories => Set<Category>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Product>(product =>
@@ -20,6 +22,16 @@ internal sealed class ApiDbContext(DbContextOptions<ApiDbContext> options) : DbC
             product.Property(p => p.CategoryId).HasColumnName("category_id");
             product.Property(p => p.IsActive).HasColumnName("is_active");
             product.HasIndex(p => p.NormalizedName).IsUnique();
+        });
+
+        modelBuilder.Entity<Category>(category =>
+        {
+            category.ToTable("categories");
+            category.HasKey(c => c.Id);
+            category.Property(c => c.Id).HasColumnName("id");
+            category.Property(c => c.Name).HasColumnName("name").HasMaxLength(50);
+            category.Property(c => c.NormalizedName).HasColumnName("normalized_name").HasMaxLength(50);
+            category.HasIndex(c => c.NormalizedName).IsUnique();
         });
     }
 }
