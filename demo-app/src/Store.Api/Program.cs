@@ -14,7 +14,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddFeatureManagement();
 // Scoped (the AddDbContext default): one DbContext per request, so concurrent requests never share it.
-builder.Services.AddDbContext<ApiDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("api")));
+builder.Services.AddDbContext<ApiDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("store-database")));
 
 var app = builder.Build();
 
