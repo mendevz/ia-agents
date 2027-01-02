@@ -1,0 +1,46 @@
+# Pruebas manuales de los endpoints de Orders.
+# Requiere los flags Orders y ProductCatalog encendidos (de lo contrario todo responde 404).
+# Con `dotnet run --project src/Store.Api` (perfil http) el puerto es 5120.
+
+@baseUrl = http://localhost:5120
+# Id de la categoría semilla "Ropa".
+@categoryId = 6b1f0c52-3a0e-4f5e-9d1a-0a1b2c3d4e01
+
+### Producto activo
+# @name createProduct
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{ "name": "Pedido camión", "price": 10.50, "categoryId": "{{categoryId}}" }
+
+### Producto inactivo
+# @name createInactive
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{ "name": "Pedido camisa", "price": 250, "categoryId": "{{categoryId}}", "isActive": false }
+
+### Crear un pedido válido (201, Location: /orders/{id})
+# @name createOrder
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{ "lines": [ { "productId": "{{createProduct.response.body.$.id}}", "quantity": 2 } ] }
+
+### Ver el detalle del pedido (200)
+GET {{baseUrl}}/orders/{{createOrder.response.body.$.id}}
+
+### Un id que no existe (404)
+GET {{baseUrl}}/orders/00000000-0000-0000-0000-000000000001
+
+### Producto inactivo (400, error en lines[0].productId)
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{ "lines": [ { "productId": "{{createInactive.response.body.$.id}}", "quantity": 1 } ] }
+
+### Cantidad de 101 (400, error en lines[0].quantity)
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{ "lines": [ { "productId": "{{createProduct.response.body.$.id}}", "quantity": 101 } ] }

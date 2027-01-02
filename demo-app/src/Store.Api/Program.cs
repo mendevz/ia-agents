@@ -4,6 +4,8 @@ using Microsoft.FeatureManagement.AspNetCore;
 using Store.Api.Categories.CreateCategory;
 using Store.Api.Categories.ListCategories;
 using Store.Api.External;
+using Store.Api.Orders.CreateOrder;
+using Store.Api.Orders.GetOrder;
 using Store.Api.Products.CreateProduct;
 using Store.Api.Products.GetProduct;
 using Store.Api.Products.ListProducts;
@@ -43,6 +45,11 @@ RouteGroupBuilder categories = app.MapGroup("/categories");
 categories.WithFeatureGate("ProductCatalog");
 categories.MapCreateCategory();
 categories.MapListCategories();
+
+RouteGroupBuilder orders = app.MapGroup("/orders");
+orders.WithFeatureGate("Orders");
+orders.MapCreateOrder();
+orders.MapGetOrder();
 
 app.Run();
 
