@@ -7,7 +7,7 @@ using Store.Api.External;
 
 namespace Store.Api.Tests.Support;
 
-public sealed class ApiFactory(string connectionString, bool? productCatalog = true) : WebApplicationFactory<Program>
+public sealed class ApiFactory(string connectionString, bool? productCatalog = true, bool? orders = true) : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -19,6 +19,7 @@ public sealed class ApiFactory(string connectionString, bool? productCatalog = t
             {
                 ["ConnectionStrings:store-database"] = connectionString,
                 ["FeatureManagement:ProductCatalog"] = productCatalog?.ToString(),
+                ["FeatureManagement:Orders"] = orders?.ToString(),
             });
         });
     }
@@ -49,5 +50,41 @@ public sealed class ApiFactory(string connectionString, bool? productCatalog = t
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApiDbContext>();
         return await db.Products.CountAsync();
+    }
+
+    public async Task ResetOrdersAsync()
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApiDbContext>();
+        await db.Database.ExecuteSqlRawAsync("TRUNCATE TABLE order_lines, orders");
+    }
+
+    public async Task<int> CountOrdersAsync()
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApiDbContext>();
+        return await db.Orders.CountAsync();
+    }
+
+    public async Task<int> CountOrderLinesAsync()
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApiDbContext>();
+        return await db.OrderLines.CountAsync();
+    }
+
+    public async Task<List<(Guid ProductId, int Quantity, decimal UnitPrice)>> ReadOrderLinesAsync(Guid orderId)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApiDbContext>();
+        var lines = await db.OrderLines.Where(l => l.OrderId == orderId).ToListAsync();
+        return [.. lines.Select(l => (l.ProductId, l.Quantity, l.UnitPrice))];
+    }
+
+    public async Task SetProductPriceAsync(Guid productId, decimal price)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApiDbContext>();
+        await db.Database.ExecuteSqlRawAsync("UPDATE products SET price = {0} WHERE id = {1}", price, productId);
     }
 }
